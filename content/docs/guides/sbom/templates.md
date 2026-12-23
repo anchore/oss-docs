@@ -23,13 +23,20 @@ Set the output format to `template` and specify the template file path:
 syft <image> -o template -t ./path/to/custom.tmpl
 ```
 
-You can also configure the template path in your [configuration file]({{< relref "/docs/reference/syft/configuration/" >}}):
+To use template output by default, set both the output format and the template path in a [configuration file]({{< relref "/docs/reference/syft/configuration/" >}}) named `.syft.yaml` in your working directory.
 
 ```yaml
-#.syft.yaml
+output:
+  - template
 format:
   template:
-    path: "/path/to/template.tmpl"
+    path: ./path/to/custom.tmpl
+```
+
+Run `syft <image>` from that directory to render the template. You can also set both options for a single scan using environment variables.
+
+```bash
+SYFT_OUTPUT=template SYFT_FORMAT_TEMPLATE_PATH=./path/to/custom.tmpl syft <image>
 ```
 
 ## Available fields
