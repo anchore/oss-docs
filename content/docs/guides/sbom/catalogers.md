@@ -59,6 +59,9 @@ syft <source-directory> --select-catalogers python
 # Finds: Packages in site-packages + requirements.txt, setup.py, Pipfile, etc.
 ```
 
+Finding a package in `requirements.txt` tells you that the file declares it.
+In CycloneDX JSON, check the `dependencies` section separately to see which relationships Syft recorded.
+
 ## Viewing Active Catalogers
 
 The most reliable way to see which catalogers Syft used is to check the SBOM itself. Every SBOM captures both the catalogers that were requested and those that actually ran:
