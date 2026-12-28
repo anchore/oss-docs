@@ -14,10 +14,24 @@ menu_group = "language"
 
 ### Archives
 
-When scanning a Java archive (e.g. `jar`, `war`, `ear`, ...), Syft will look for `maven` project evidence within the archive recursively.
-This means that if a `jar` file contains other `jar` files, Syft will also look for `pom.xml` files within those nested `jar` files to identify packages (such as with [shaded jars](https://maven.apache.org/plugins/maven-shade-plugin/)).
+When you scan a Java archive such as a Java Archive (JAR) or Web Application Archive (WAR), Syft's `java-archive-cataloger` looks for Maven metadata in the archive and in Java archives it contains.
+For example, `META-INF/maven/.../pom.properties` can provide the group, artifact, and version of a packaged component.
 
-Additionally, if opted-in via configuration, Syft will scan non-java archive files (e.g., `zip`, `tar`, `tar.gz`, ...) for Java package evidence as well.
+Suppose `app.jar` contains an application and a library JAR, and the application's project object model (`pom.xml`) declares another dependency. The following scan inventories the application and the packaged library:
+
+```bash
+syft scan file:app.jar -o syft-json
+```
+
+If the same JAR is inside a `.tar.gz` file in `bundle/`, enable Syft's search of unindexed archives:
+
+```bash
+SYFT_PACKAGE_SEARCH_UNINDEXED_ARCHIVES=true syft scan dir:bundle -o syft-json
+```
+
+An unpacked directory is not the same input as a JAR. When you scan a source directory with a project `pom.xml`, `java-pom-cataloger` can provide project and declared dependency information. A declared dependency is not evidence that its library JAR is present. Use `foundBy` and the package's locations to distinguish these records from packaged components.
+
+For a nested library in Syft JSON, `locations[].path` can point to the outer archive. The Java archive's `metadata.virtualPath` gives additional context about where the library was found inside it. Matching package URLs do not imply matching locations: two separate copies of the same JAR can have different paths.
 
 ## Vulnerability scanning
 
